@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Transpetro 2026 - Grupo 3</title>
+    <style>
+        :root {
+            --primary: #008542;
+            --primary-dark: #005c2d;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --correct: #2f855a;
+            --correct-bg: #f0fff4;
+            --incorrect: #c53030;
+            --incorrect-bg: #fff5f5;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 20px;
+            margin: 0;
+        }
+        .quiz-container {
+            max-width: 680px;
+            margin: 40px auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .header {
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .progress-bar {
+            font-size: 14px;
+            color: #718096;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .text-base {
+            background-color: #f8fafc;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border-radius: 0 6px 6px 0;
+        }
+        .question-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-btn {
+            background: none;
+            border: 1px solid var(--border);
+            padding: 12px 15px;
+            text-align: left;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: background 0.2s;
+            color: var(--text);
+        }
+        .option-btn:hover {
+            background: #edf2f7;
+        }
+        .option-btn.selected-correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct) !important;
+            color: #22543d !important;
+            font-weight: bold;
+        }
+        .option-btn.selected-incorrect {
+            background-color: var(--incorrect-bg) !important;
+            border-color: var(--incorrect) !important;
+            color: #742a2a !important;
+            font-weight: bold;
+        }
+        .explanation-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            display: none;
+        }
+        .explanation-box.show {
+            display: block;
+            background-color: #f7fafc;
+            border: 1px solid var(--border);
+        }
+        .nav-actions {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .action-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .action-btn:hover {
+            background-color: var(--primary-dark);
+        }
+        .disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        .results-screen {
+            text-align: center;
+            display: none;
+        }
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+        .final-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .btn-secondary {
+            background-color: #4a5568;
+        }
+        .btn-secondary:hover {
+            background-color: #2d3748;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="quiz-screen">
+        <div class="header">
+            <div class="progress-bar" id="progress-text">Questão 41 de 60</div>
+            <h2 style="margin:0; font-size:18px; color:var(--primary);">Simulado Transpetro — Língua Portuguesa</h2>
+        </div>
+        <div class="text-base" id="text-container"></div>
+        <div class="question-title" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        <div class="explanation-box" id="explanation-container"></div>
+        <div class="nav-actions">
+            <button class="action-btn" id="next-btn" onclick="nextQuestion()" style="display:none;">Avançar ➔</button>
+        </div>
+    </div>
+
+    <div class="results-screen" id="results-screen">
+        <h2 style="color:var(--primary);">🎯 Simulado Concluído!</h2>
+        <p>Você finalizou o Grupo 3 de questões.</p>
+        <div class="score" id="score-display">0 / 20</div>
+        <p id="grade-display" style="font-size: 18px; font-weight:bold;"></p>
+        <p id="feedback-message"></p>
+        <div class="final-actions">
+            <button class="action-btn" onclick="restartQuiz()">Refazer Simulado</button>
+            <button class="action-btn btn-secondary" onclick="exitQuiz()">Encerrar Treino</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questionsData = [
+        {
+            text: "<b>Texto Base XIV:</b> Conquanto os investimentos em infraestrutura logística tenham crescido no último trimestre, a malha de escoamento de combustíveis ainda apresenta gargalos preocupantes nas regiões metropolitanas.",
+            q: "41. No Texto Base XIV, o conectivo em destaque 'Conquanto' introduz uma oração subordinada adverbial que expressa sentido de:",
+            options: [
+                "A) Causa, apresentando o motivo direto do surgimento de gargalos.",
+                "B) Concessão, apresentando um fato que contrasta com a oração principal sem anulá-la.",
+                "C) Condição, subordinando a existência dos gargalos ao crescimento do capital."
+            ],
+            correct: 1,
+            exp: "Justificativa: 'Conquanto' é uma conjunção subordinativa concessiva clássica. Ela equivale semântica e gramaticalmente a 'embora' ou 'ainda que', indicando um contraste entre o aumento dos investimentos e a permanência dos problemas."
+        },
+        {
+            text: "<b>Texto Base XIV:</b> Conquanto os investimentos em infraestrutura logística tenham crescido no último trimestre, a malha de escoamento de combustíveis ainda apresenta gargalos preocupantes...",
+            q: "42. Caso o conectivo 'Conquanto' no Texto Base XIV seja substituído pela conjunção adversativa 'Entretanto', para manter a correção gramatical e o sentido original do período, o trecho deve ser reescrito da seguinte forma:",
+            options: [
+                "A) Entretanto os investimentos em infraestrutura logística tenham crescido, a malha apresenta gargalos.",
+                "B) Os investimentos em infraestrutura logística cresceram no último trimestre; entretanto, a malha de escoamento ainda apresenta gargalos.",
+                "C) Caso os investimentos em infraestrutura logística crescessem; entretanto a malha apresentaria gargalos."
+            ],
+            correct: 1,
+            exp: "Justificativa: As conjunções adversativas ligam orações coordenadas e exigem o modo Indicativo ('cresceram'). A reescrita correta exige reposicionar o conectivo no início da segunda oração, isolado por pontuação adequada."
+        },
+        {
+            text: "<b>Texto Base XV:</b> Os engenheiros seniores da Transpetro, que participaram ativamente da modernização do terminal hidroviário, sugeriram novas rotas de atracação para os navios de grande porte.",
+            q: "43. No Texto Base XV, as vírgulas isolam uma oração subordinada adjetiva do tipo:",
+            options: [
+                "A) Explicativa, indicando que todos os engenheiros seniores da empresa participaram da modernização.",
+                "B) Restritiva, limitando a sugestão de novas rotas apenas ao grupo de engenheiros que trabalhou na obra.",
+                "C) Especificativa, isolando um termo de natureza adverbial deslocado no período."
+            ],
+            correct: 0,
+            exp: "Justificativa: Na norma culta, as orações subordinadas adjetivas isoladas por vírgulas possuem valor explicativo. Elas atribuem uma característica a todo o conjunto do termo antecedente, e não apenas a uma parte dele."
+        },
+        {
+            text: "<b>Texto Base XV:</b> Os engenheiros seniores da Transpetro, que participaram ativamente da modernização do terminal hidroviário, sugeriram novas rotas de atracação...",
+            q: "44. Caso as duas vírgulas que isolam a oração 'que participaram ativamente da modernização do terminal hidroviário' fossem retiradas do Texto Base XV, ocorreria a seguinte modificação:",
+            options: [
+                "A) O período se tornaria gramaticalmente incorreto, violando as regras de regência verbal.",
+                "B) O sentido mudaria, transformando a oração em restritiva, ou seja, indicando que apenas uma parte específica dos engenheiros participou da modernização.",
+                "C) Nenhuma mudança sintática ou semântica aconteceria, pois o uso de vírgula antes do 'que' é opcional."
+            ],
+            correct: 1,
+            exp: "Justificativa: A retirada das vírgulas altera a classificação da oração adjetiva de explicativa para restritiva. Sem as vírgulas, entende-se restritivamente que apenas o grupo específico de engenheiros que participou da obra sugeriu as rotas, e não os engenheiros seniores como um todo."
+        },
+        {
+            text: "<b>Texto Base XVI:</b> Como o plano de evacuação não foi atualizado no prazo regulamentar, a auditoria externa aplicou uma multa pesada à refinaria.",
+            q: "45. No Texto Base XVI, o conectivo 'Como', posicionado no início do período, introduz uma oração subordinada adverbial de valor:",
+            options: [
+                "A) Comparativo, estabelecendo um paralelo entre o plano e a multa aplicada.",
+                "B) Conformativo, indicando que a multa seguiu à risca o que previa o regulamento.",
+                "C) Causal, apontando o motivo ou a razão de a auditoria ter aplicado a penalidade."
+            ],
+            correct: 2,
+            exp: "Justificativa: Na norma culta, a conjunção 'Como' colocada no início do período equivale a 'Já que' ou 'Visto que', introduzindo uma oração com claro valor de causa para o fato ocorrido na oração principal."
+        },
+        {
+            text: "<b>Texto Base XVI:</b> Como o plano de evacuação não foi atualizado no prazo regulamentar, a auditoria externa aplicou uma multa pesada à refinaria.",
+            q: "46. No Texto Base XVI, a vírgula empregada logo após a palavra 'regulamentar' justifica-se gramaticalmente porque:",
+            options: [
+                "A) Separa o sujeito composto do seu respectivo predicado verbal.",
+                "B) Isola uma oração subordinada adverbial que foi deslocada para o início do período.",
+                "C) Marca a interrupção brusca do fluxo de pensamento corporativo."
+            ],
+            correct: 1,
+            exp: "Justificativa: Quando uma oração subordinada adverbial (neste caso, uma oração causal) vem antes da oração principal, o uso da vírgula é obrigatório na norma padrão para assinalar esse deslocamento sintático."
+        },
+        {
+            text: "<b>Texto Base XVII:</b> Os operadores concluíram a purga dos dutos; os supervisores, todavia, decidiram manter o monitoramento de pressão por mais duas horas devido à instabilidade térmica.",
+            q: "47. No Texto Base XVII, a conjunção 'todavia' encontra-se isolada por vírgulas porque assume uma função:",
+            options: [
+                "A) Coordenada adversativa deslocada, indicando uma oposição ou quebra de expectativa em relação à primeira oração.",
+                "B) Subordinada concessiva, funcionando como ressalva menor à decisão das equipes.",
+                "C) Explicativa enfática, reforçando a concordância absoluta entre os cargos do turno."
+            ],
+            correct: 0,
+            exp: "Justificativa: A conjunção coordenativa adversativa 'todavia', quando aparece no meio da oração (posposta ao verbo ou deslocada de sua posição inicial), deve obrigatoriamente vir isolada por vírgulas."
+        },
+        {
+            text: "<b>Texto Base XVII:</b> Os operadores concluíram a purga dos dutos; os supervisores, todavia, decidiram manter o monitoramento de pressão por mais duas horas devido à instabilidade térmica.",
+            q: "48. Caso a banca exija a substituição de 'todavia' no Texto Base XVII mantendo a pontuação, a correção gramatical e o sentido original, o conectivo adequado será:",
+            options: [
+                "A) portanto.",
+                "B) no entanto.",
+                "C) porquanto."
+            ],
+            correct: 1,
+            exp: "Justificativa: 'No entanto' é uma locução conjuntiva adversativa, operando como sinônimo perfeito de 'todavia' e aceitando perfeitamente o mesmo isolamento por vírgulas quando deslocada."
+        },
+        {
+            text: "<b>Texto Base XVIII:</b> A vedação dos flanges deve ser revisada constantemente, à medida que a pressão interna das tubulações de gás liquefeito aumenta durante o processo de bombeamento.",
+            q: "49. No Texto Base XVIII, a locução conjuntiva destacada 'à medida que' introduz uma relação sintático-semântica de:",
+            options: [
+                "A) Proporcionalidade, indicando que a revisão constante acompanha o ritmo de elevação da pressão.",
+                "B) Conformidade, demonstrando que as revisões seguem um manual preestabelecido.",
+                "C) Consequência, marcando o resultado final gerado pelo processo de bombeamento."
+            ],
+            correct: 0,
+            exp: "Justificativa: 'À medida que' é uma locução conjuntiva subordinativa proporcional clássica. Ela estabelece uma relação de concomitância e proporção entre o aumento da pressão e a necessidade de revisão."
+        },
+        {
+            text: "<b>Texto Base XVIII:</b> A vedação dos flanges deve ser revisada constantemente, à medida que a pressão interna das tubulações de gás liquefeito aumenta durante o processo de bombeamento.",
+            q: "50. Na norma culta, a locução conjuntiva 'à medida que' (proporcional) não deve ser confundida com expressões correlatas. Assinale a alternativa gramaticalmente incorreta segundo a norma padrão:",
+            options: [
+                "A) É proibido utilizar a forma híbrida 'à medida em que' na norma culta.",
+                "B) A locução 'na medida em que' possui valor estritamente causal na frase.",
+                "C) As expressões 'à medida que' e 'na medida em que' são sinônimas e intercambiáveis em qualquer contexto."
+            ],
+            correct: 2,
+            exp: "Justificativa: 'À medida que' denota proporção. 'Na medida em que' denota causa. Elas possuem valores semânticos completamente distintos na norma padrão, sendo um erro grave tratá-las como sinônimas intercambiáveis."
+        },
+        {
+            text: "<b>Texto Base XIX:</b> Os analistas técnicos da subsidiária, coletaram todas as amostras de resíduos químicos na enseada, para que o laboratório central emitisse o laudo de conformidade.",
+            q: "51. No Texto Base XIX, verifica-se um desvio evidente em relação às regras de pontuação da norma culta em decorrência do uso:",
+            options: [
+                "A) Da vírgula colocada logo após a palavra 'subsidiária', pois separa indevidamente o sujeito do seu verbo.",
+                "B) Da vírgula inserida antes de 'para que', visto que as orações finais nunca podem receber pausa.",
+                "C) Da ausência de um ponto e vírgula antes do complemento nominal do verbo coletar."
+            ],
+            correct: 0,
+            exp: "Justificativa: Na sintaxe da norma padrão, constitui erro crasso separar o sujeito ('Os analistas técnicos da subsidiária') do seu respectivo verbo/predicado ('coletaram') por meio de uma única vírgula."
+        },
+        {
+            text: "<b>Texto Base XIX:</b> Os analistas técnicos da subsidiária coletaram todas as amostras de resíduos químicos na enseada, para que o laboratório central emitisse o laudo de conformidade.",
+            q: "52. No Texto Base XIX (já corrigido o desvio anterior), a locução conjuntiva 'para que' introduz uma oração subordinada com sentido de:",
+            options: [
+                "A) Causa, justificando o motivo passado da coleta de amostras.",
+                "B) Finalidade, apontando o objetivo ou a meta que se pretendia alcançar com aquela ação.",
+                "C) Proporção, mostrando que as análises crescem no mesmo ritmo das coletas."
+            ],
+            correct: 1,
+            exp: "Justificativa: 'Para que' é uma locução conjuntiva subordinativa final por excelência. Sua única função na frase é delimitar o propósito, o escopo ou a finalidade da ação principal."
+        },
+        {
+            text: "<b>Texto Base XX:</b> Se a válvula de alívio falhar devido ao excesso de compressão, o alarme da sala de controle disparará automaticamente; os técnicos, portanto, devem inspecioná-la diariamente.",
+            q: "53. No Texto Base XX, o período é iniciado por uma oração subordinada adverbial condicional. Caso o conectivo 'Se' seja substituído por 'Caso', qual ajuste verbal será obrigatório na primeira oração?",
+            options: [
+                "A) Mudar 'falhar' (Futuro do Subjuntivo) para 'falhe' (Presente do Subjuntivo).",
+                "B) Mudar 'falhar' para 'falhasse' (Pretérito Imperfeito do Subjuntivo).",
+                "C) Manter o verbo exatamente na mesma forma, pois ambos os conectivos regem o mesmo tempo verbal."
+            ],
+            correct: 0,
+            exp: "Justificativa: O conectivo 'Se' projeta a hipótese para o Futuro do Subjuntivo ('Se a válvula falhar'). Já o conectivo 'Caso' exige que o verbo da oração hipotética seja flexionado no Presente do Subjuntivo ('Caso a válvula falhe')."
+        },
+        {
+            text: "<b>Texto Base XX:</b> Se a válvula de alívio falhar devido ao excesso de compressão, o alarme da sala de controle disparará automaticamente; os técnicos, portanto, devem inspecioná-la diariamente.",
+            q: "54. No Texto Base XX, a conjunção 'portanto' está isolada por vírgulas no final do período. Esse conectivo estabelece uma relação de:",
+            options: [
+                "A) Conclusão, fechando o raciocínio iniciado com a hipótese de falha na válvula.",
+                "B) Oposição, mostrando que os técnicos discordam do alerta emitido pelo alarme.",
+                "C) Alternância, abrindo uma escolha excludente para o operador do turno."
+            ],
+            correct: 0,
+            exp: "Justificativa: 'Portanto' é um conectivo coordenativo conclusivo. Ele serve para amarrar logicamente as premissas anteriores, extraindo delas a consequência ou o encerramento lógico inevitável."
+        },
+        {
+            text: "<b>Texto Base XXI:</b> O plano de contingência foi acionado pelos supervisores, visto que o vazamento de óleo cru atingira uma área de preservação ambiental.",
+            q: "55. No Texto Base XXI, a locução conjuntiva em destaque 'visto que' estabelece uma relação sintático-semântica de:",
+            options: [
+                "A) Conclusão, fechando a dedução do acionamento técnico.",
+                "B) Explicação/Causa, apresentando o motivo real que determinou o acionamento do plano.",
+                "C) Condição, mostrando que o plano só funcionaria se houvesse vazamento."
+            ],
+            correct: 1,
+            exp: "Justificativa: 'Visto que' é uma locução conjuntiva subordinativa causal. Ela introduz a causa, a razão ou a justificativa do fato exposto na oração principal."
+        },
+        {
+            text: "<b>Texto Base XXI:</b> O plano de contingência foi acionado pelos supervisores, visto que o vazamento de óleo cru atingira uma área de preservação ambiental.",
+            q: "56. Caso a oração iniciada por 'visto que' no Texto Base XXI fosse deslocada para o início do período, qual alteração de pontuação seria obrigatória na norma culta?",
+            options: [
+                "A) Isolar a oração principal por meio de dois-pontos.",
+                "B) Inserir obrigatoriamente uma vírgula logo após a palavra 'ambiental' para marcar o deslocamento da oração causal.",
+                "C) Suprimir qualquer pontuação, já que a ordem direta dispensa pausas."
+            ],
+            correct: 1,
+            exp: "Justificativa: Quando uma oração subordinada adverbial antecede a oração principal (antecipação ou deslocamento), o emprego da vírgula ao final dela é obrigatório na norma padrão."
+        },
+        {
+            text: "<b>Texto Base XXII:</b> Os auditores internacionais aprovaram os novos protocolos de refino, contanto que a empresa mantivesse o monitoramento de resíduos tóxicos 24 horas por dia.",
+            q: "57. No Texto Base XXII, a locução conjuntiva em destaque 'contanto que' introduz uma oração com valor semântico de:",
+            options: [
+                "A) Proporção, vinculando a aprovação ao aumento gradual das horas de trabalho.",
+                "B) Concessão, funcionando como uma barreira que anula a aprovação do refino.",
+                "C) Condição, estabelecendo um pré-requisito indispensável para a validade da aprovação."
+            ],
+            correct: 2,
+            exp: "Justificativa: 'Contanto que' é uma locução conjuntiva subordinativa condicional clássica. Ela estipula uma condição ou termo sem o qual a ação principal não se realiza."
+        },
+        {
+            text: "<b>Texto Base XXII:</b> Os auditores internacionais aprovaram os novos protocolos de refino, contanto que a empresa mantivesse o monitoramento de resíduos tóxicos 24 horas por dia.",
+            q: "58. Mantendo-se a correção gramatical e o sentido original do Texto Base XXII, a locução 'contanto que' pode ser substituída diretamente por:",
+            options: [
+                "A) conquanto.",
+                "B) desde que.",
+                "C) porquanto."
+            ],
+            correct: 1,
+            exp: "Justificativa: Tanto 'contanto que' quanto 'desde que' possuem valor condicional e regem o modo subjuntivo ('mantivesse'), operando como sinônimos perfeitos na frase."
+        },
+        {
+            text: "<b>Texto Base XXIII:</b> Embora o engenheiro chefe tenha assinado o laudo de conformidade técnica, os fiscais decidiram reter o navio petroleiro até a conclusão da nova perícia nos tanques.",
+            q: "59. No Texto Base XXIII, o conectivo inicial 'Embora' introduz uma oração subordinada que expressa uma relação de:",
+            options: [
+                "A) Causa, apresentando a justificativa direta para a retenção do navio.",
+                "B) Concessão, indicando uma quebra de expectativa ou contraste que não impede a ação principal.",
+                "C) Consequência, marcando o resultado inevitável gerado pela assinatura do laudo."
+            ],
+            correct: 1,
+            exp: "Justificativa: 'Embora' é a conjunção subordinativa concessiva por excelência na norma culta. Ela liga orações que trazem uma ideia de oposição ou ressalva, mantendo o verbo no modo subjuntivo ('tenha assinado')."
+        },
+        {
+            text: "<b>Texto Base XXIII:</b> Embora o engenheiro chefe tenha assinado o laudo de conformidade técnica, os fiscais decidiram reter o navio petroleiro até a conclusão da nova perícia nos tanques.",
+            q: "60. No Texto Base XXIII, a vírgula inserida logo após a palavra 'técnica' cumpre o papel sintático de:",
+            options: [
+                "A) Separar termos de mesma função sintática dispostos em uma enumeração ou lista.",
+                "B) Isolar uma oração subordinada adverbial concessiva que se encontra antecipada (deslocada) no período.",
+                "C) Marcar o início de uma oração coordenada sindética explicativa obrigatória."
+            ],
+            correct: 1,
+            exp: "Justificativa: De acordo com a norma padrão, o emprego da vírgula é obrigatório quando a oração subordinada adverbial (neste caso, de valor concessivo) é colocada antes da oração principal."
+        }
+    ];
+
+    let currentQuestionIdx = 0;
+    let totalScore = 0;
+
+    function loadQuestion() {
+        document.getElementById("quiz-screen").style.display = "block";
+        document.getElementById("results-screen").style.display = "none";
+        
+        const qData = questionsData[currentQuestionIdx];
+        
+        document.getElementById("progress-text").innerText = `Questão ${currentQuestionIdx + 41} de 60`;
+        document.getElementById("text-container").innerHTML = qData.text;
+        document.getElementById("question-text").innerText = qData.q;
+        
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+        optionsContainer.classList.remove("disabled");
+        
+        qData.options.forEach((optText, index) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = optText;
+            btn.onclick = () => checkAnswer(index);
+            optionsContainer.appendChild(btn);
+        });
+        
+        const expBox = document.getElementById("explanation-container");
+        expBox.classList.remove("show");
+        expBox.innerHTML = "";
+        
+        document.getElementById("next-btn").style.display = "none";
+    }
+
+    function checkAnswer(selectedIndex) {
+        const qData = questionsData[currentQuestionIdx];
+        const optionsContainer = document.getElementById("options-container");
+        const btns = optionsContainer.getElementsByClassName("option-btn");
+        
+        optionsContainer.classList.add("disabled");
+        
+        const isCorrect = (selectedIndex === qData.correct);
+        if(isCorrect) {
+            totalScore++;
+            btns[selectedIndex].classList.add("selected-correct");
+        } else {
+            btns[selectedIndex].classList.add("selected-incorrect");
+            btns[qData.correct].classList.add("selected-correct");
+        }
+        
+        const expBox = document.getElementById("explanation-container");
+        expBox.classList.add("show");
+        expBox.innerHTML = `<strong>${isCorrect ? "✅ Resposta Correta!" : "❌ Resposta Incorreta."}</strong><br>${qData.exp}`;
+        
+        document.getElementById("next-btn").style.display = "inline-block";
+    }
+
+    function nextQuestion() {
+        currentQuestionIdx++;
+        if(currentQuestionIdx < questionsData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("results-screen").style.display = "block";
+        
+        const finalGrade = ((totalScore / questionsData.length) * 10).toFixed(1);
+        
+        document.getElementById("score-display").innerText = `${totalScore} / ${questionsData.length}`;
+        document.getElementById("grade-display").innerText = `Sua Nota: ${finalGrade} / 10,0`;
+        
+        let comment = "";
+        if(finalGrade >= 8.5) comment = "🔥 Excelente aproveitamento! Você domina as malícias de Conjunções e Pontuação exigidas pela Cesgranrio.";
+        else if(finalGrade >= 6.0) comment = "👍 Bom desempenho. Revise com atenção o uso da vírgula nas orações deslocadas para cravar o topo da nota.";
+        else comment = "⚠️ Desempenho de atenção. Recomendamos revisar as conjunções concessivas (conquanto, embora) e a regra de inversão sintática.";
+        
+        document.getElementById("feedback-message").innerText = comment;
+    }
+
+    function restartQuiz() {
+        currentQuestionIdx = 0;
+        totalScore = 0;
+        loadQuestion();
+    }
+
+    function exitQuiz() {
+        document.getElementById("results-screen").innerHTML = `
+            <h2 style="color: #4a5568; margin-top:40px;">Treino Encerrado.</h2>
+            <p>Seu progresso no Grupo 3 foi finalizado com sucesso. Quando estiver pronto para o Grupo 4, basta me chamar aqui!</p>
+        `;
+    }
+
+    window.onload = loadQuestion;
+</script>
+
+</body>
+</html>
