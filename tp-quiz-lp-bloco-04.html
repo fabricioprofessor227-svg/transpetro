@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Transpetro 2026 - Grupo 4</title>
+    <style>
+        :root {
+            --primary: #008542;
+            --primary-dark: #005c2d;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --correct: #2f855a;
+            --correct-bg: #f0fff4;
+            --incorrect: #c53030;
+            --incorrect-bg: #fff5f5;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 20px;
+            margin: 0;
+        }
+        .quiz-container {
+            max-width: 680px;
+            margin: 40px auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .header {
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .progress-bar {
+            font-size: 14px;
+            color: #718096;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .text-base {
+            background-color: #f8fafc;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border-radius: 0 6px 6px 0;
+        }
+        .question-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-btn {
+            background: none;
+            border: 1px solid var(--border);
+            padding: 12px 15px;
+            text-align: left;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: background 0.2s;
+            color: var(--text);
+        }
+        .option-btn:hover {
+            background: #edf2f7;
+        }
+        .option-btn.selected-correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct) !important;
+            color: #22543d !important;
+            font-weight: bold;
+        }
+        .option-btn.selected-incorrect {
+            background-color: var(--incorrect-bg) !important;
+            border-color: var(--incorrect) !important;
+            color: #742a2a !important;
+            font-weight: bold;
+        }
+        .explanation-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            display: none;
+        }
+        .explanation-box.show {
+            display: block;
+            background-color: #f7fafc;
+            border: 1px solid var(--border);
+        }
+        .nav-actions {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .action-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .action-btn:hover {
+            background-color: var(--primary-dark);
+        }
+        .disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        .results-screen {
+            text-align: center;
+            display: none;
+        }
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+        .final-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .btn-secondary {
+            background-color: #4a5568;
+        }
+        .btn-secondary:hover {
+            background-color: #2d3748;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="quiz-screen">
+        <div class="header">
+            <div class="progress-bar" id="progress-text">Questão 61 de 80</div>
+            <h2 style="margin:0; font-size:18px; color:var(--primary);">Simulado Transpetro — Língua Portuguesa</h2>
+        </div>
+        <div class="text-base" id="text-container"></div>
+        <div class="question-title" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        <div class="explanation-box" id="explanation-container"></div>
+        <div class="nav-actions">
+            <button class="action-btn" id="next-btn" onclick="nextQuestion()" style="display:none;">Avançar ➔</button>
+        </div>
+    </div>
+
+    <div class="results-screen" id="results-screen">
+        <h2 style="color:var(--primary);">🎯 Simulado Concluído!</h2>
+        <p>Você finalizou o Grupo 4 de questões.</p>
+        <div class="score" id="score-display">0 / 20</div>
+        <p id="grade-display" style="font-size: 18px; font-weight:bold;"></p>
+        <p id="feedback-message"></p>
+        <div class="final-actions">
+            <button class="action-btn" onclick="restartQuiz()">Refazer Simulado</button>
+            <button class="action-btn btn-secondary" onclick="exitQuiz()">Encerrar Treino</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questionsData = [
+        {
+            text: "<b>Texto Base XXIV:</b> Faz dois anos que a Transpetro implementou o novo plano de segurança cibernética. Desde então, houveram tentativas de invasão aos servidores centrais, mas a equipe técnica barrou todas com sucesso.",
+            q: "61. No Texto Base XXIV, verifica-se a ocorrência de um desvio evidente em relação às regras de concordância verbal da norma culta no uso do termo:",
+            options: [
+                "A) 'Faz', que deveria obrigatoriamente ser flexionado no plural ('Fazem') para concordar com 'dois anos'.",
+                "B) 'houveram', pois o verbo 'haver' no sentido de 'existir' ou 'acontecer' é impessoal e deve ficar rigorosamente no singular ('houve').",
+                "C) 'barrou', dado que o sujeito composto exige flexão verbal na terceira pessoa do plural."
+            ],
+            correct: 1,
+            exp: "Justificativa: O verbo 'haver', quando utilizado com o sentido de 'existir' ou 'ocorrer/acontecer', classifica-se como impessoal (não possui sujeito). Por essa razão, deve permanecer obrigatoriamente na 3ª pessoa do singular na norma padrão. O uso de 'Faz' está correto, pois o verbo fazer indicando tempo decorrido também é impessoal."
+        },
+        {
+            text: "<b>Texto Base XXIV:</b> Faz dois anos que a Transpetro implementou o novo plano de segurança cibernética. Desde então, houve tentativas de invasão aos servidores centrais, mas a equipe técnica barrou todas com sucesso.",
+            q: "62. No Texto Base XXIV (já corrigido), caso a banca exija a substituição do verbo 'haver' pelo verbo 'existir', como deve ser estruturado o trecho para manter a correção gramatical?",
+            options: [
+                "A) Desde então, existiu tentativas de invasão aos servidores centrais...",
+                "B) Desde então, existiram tentativas de invasão aos servidores centrais...",
+                "C) Desde então, houveram de existir tentativas de invasão aos servidores centrais..."
+            ],
+            correct: 1,
+            exp: "Justificativa: Diferentemente do verbo 'haver', o verbo 'existir' é um verbo pessoal e possui sujeito ('tentativas de invasão'). Desse modo, ele deve obrigatoriamente concordar em número com o seu núcleo do sujeito, indo para o plural: 'existiram tentativas'."
+        },
+        {
+            text: "<b>Texto Base XXV:</b> Os diretores da empresa sempre visaram o crescimento sustentável da malha de dutos, e nenhum funcionário se opôs a participar do treinamento de segurança ambiental.",
+            q: "63. No Texto Base XXV, há um desvio de regência verbal segundo a norma padrão no fragmento 'visaram o crescimento sustentável' porque:",
+            options: [
+                "A) O verbo 'visar' no sentido de 'assinar/dar visto' exige obrigatoriamente a preposição 'a'.",
+                "B) O verbo 'visar', quando empregado com o significado de 'ter por objetivo' ou 'pretender', rege preposição 'a' e exige um complemento indireto ('visaram ao crescimento').",
+                "C) O substantivo 'crescimento' possui regência nominal que proíbe o uso de artigo direto."
+            ],
+            correct: 1,
+            exp: "Justificativa: Na norma culta, o verbo 'visar', no sentido de ter como meta, objetivo ou intenção, é transitivo indireto e exige a preposição 'A'. Portanto, a forma correta padrão seria 'visaram ao crescimento'."
+        },
+        {
+            text: "<b>Texto Base XXV:</b> Os diretores da empresa sempre visaram ao crescimento sustentável da malha de dutos, e nenhum funcionário se opôs a participar do treinamento de segurança ambiental.",
+            q: "64. No Texto Base XXV, a ausência de crase no segmento 'se opôs a participar' justifica-se corretamente porque:",
+            options: [
+                "A) O verbo 'opor-se' não exige preposição na norma culta petrolífera.",
+                "B) É proibido empregar o sinal indicativo de crase antes de verbos na norma padrão.",
+                "C) O pronome indefinido 'nenhum' anula a necessidade de fusão de vogais idênticas."
+            ],
+            correct: 1,
+            exp: "Justificativa: A crase representa a fusão da preposição 'A' com um artigo feminino 'A'. Como os verbos no infinitivo ('participar') não admitem artigo feminino antecedente, o uso da crase é estritamente proibido."
+        },
+        {
+            text: "<b>Texto Base XXVI:</b> Os relatórios técnicos de auditoria, cujos dados foram validados pela gerência executiva, fizeram menção à todas as falhas estruturais encontradas na plataforma offshore.",
+            q: "65. No Texto Base XXVI, ocorre um erro crasso no emprego do sinal indicativo de crase em 'menção à todas as falhas' porque:",
+            options: [
+                "A) O substantivo 'menção' é transitivo direto e dispensa o uso de preposição.",
+                "B) O sinal de crase é proibido antes de pronomes ou palavras tomadas em sentido geral quando o 'A' está no singular e a palavra seguinte no plural.",
+                "C) A palavra 'todas' funciona como um substantivo masculino oculto no contexto aduaneiro."
+            ],
+            correct: 1,
+            exp: "Justificativa: Na norma culta, a regra geral indica que 'A' no singular antes de palavra no plural não recebe crase (não há o artigo 'as' fundido). Além disso, o pronome indefinido 'todas' não admite artigo feminino antes de si nessa estrutura."
+        },
+        {
+            text: "<b>Texto Base XXVI:</b> Os relatórios técnicos de auditoria, cujos dados foram validados pela gerência executiva, fizeram menção a todas as falhas estruturais encontradas na plataforma offshore.",
+            q: "66. No Texto Base XXVI (já corrigido), o termo 'cujos' cumpre uma função sintático-semântica perfeita na norma padrão porque:",
+            options: [
+                "A) Indica uma relação de posse entre 'relatórios técnicos' e 'dados', concordando em gênero e número com o termo posterior.",
+                "B) Funciona como um conectivo explicativo invariável que dispensa antecedentes.",
+                "C) Atua como um pronome interrogativo em uma oração indireta."
+            ],
+            correct: 0,
+            exp: "Justificativa: O pronome relativo 'cujo' (e suas flexões) deve obrigatoriamente ser empregado para indicar posse, posicionando-se entre o possuidor ('relatórios técnicos') e a coisa possuída ('dados'), concordando em gênero e número com a coisa possuída."
+        },
+        {
+            text: "<b>Texto Base XXVII:</b> Não se deve adiar a manutenção dos tanques de armazenamento. Os engenheiros informaram que os novos protocolos de segurança entrarão em vigor a partir de amanhã.",
+            q: "67. No Texto Base XXVII, a posição do pronome na locução 'Não se deve adiar' justifica-se gramaticalmente porque:",
+            options: [
+                "A) Trata-se de uma próclise obrigatória decorrente da presença da palavra negativa 'Não', que atua como fator de atração.",
+                "B) Configura uma ênclise facultativa permitida pela presença de um verbo auxiliar.",
+                "C) Ocorre uma mesóclise oculta exigida pela norma padrão em tempos do pretérito."
+            ],
+            correct: 0,
+            exp: "Justificativa: Palavras de sentido negativo (como 'não', 'nunca', 'jamais') são fatores de atração pronominal obrigatórios na norma culta, exigindo que o pronome átono seja posicionado antes do verbo (próclise)."
+        },
+        {
+            text: "<b>Texto Base XXVII:</b> Não se deve adiar a manutenção dos tanques de armazenamento. Os engenheiros informaram que os novos protocolos de segurança entrarão em vigor a partir de amanhã.",
+            q: "68. No Texto Base XXVII, a locução 'a partir de' não recebe o sinal indicativo de crase porque:",
+            options: [
+                "A) A palavra 'partir' é um verbo, e a norma culta proíbe expressamente o uso de crase antes de formas verbais.",
+                "B) Trata-se de uma expressão adverbial de modo puramente masculina.",
+                "C) O conectivo 'de' anula a preposição exigida pelo termo regente anterior."
+            ],
+            correct: 0,
+            exp: "Justificativa: Como não existe artigo feminino antes de verbos, a sequência 'a partir de' apresenta apenas a preposição pura 'a'. Portanto, o uso da crase é incorreto e proibido pela gramática normativa."
+        },
+        {
+            text: "<b>Texto Base XXVIII:</b> Alugaram-se os equipamentos de perfuração necessários para a nova campanha de exploração na Bacia de Campos, visto que o cronograma técnico estava atrasado.",
+            q: "69. No Texto Base XXVIII, a estrutura 'Alugaram-se os equipamentos' atende rigorosamente às regras de concordância verbal da norma culta porque:",
+            options: [
+                "A) O verbo está no plural para concordar com o sujeito paciente 'os equipamentos', uma vez que a partícula 'SE' funciona como pronome apassivador.",
+                "B) A partícula 'SE' atua como índice de indeterminação do sujeito, obrigando o verbo a ir para o plural.",
+                "C) O sujeito da oração é oculto e refere-se à equipe de engenharia do turno."
+            ],
+            correct: 0,
+            exp: "Justificativa: O verbo alugar é transitivo direto ('quem aluga, aluga algo'). Com a partícula 'SE', a estrutura converte-se na voz passiva sintética, na qual 'os equipamentos de perfuração' é o sujeito paciente. O verbo deve concordar obrigatoriamente com o sujeito no plural."
+        },
+        {
+            text: "<b>Texto Base XXVIII:</b> Alugaram-se os equipamentos de perfuração necessários para a nova campanha de exploração na Bacia de Campos, visto que o cronograma técnico estava atrasado.",
+            q: "70. Caso a oração iniciada por 'Alugaram-se' fosse reescrita com a preposição 'de' ('Necessitou-se de equipamentos...'), qual seria a flexão correta do verbo segundo a norma culta?",
+            options: [
+                "A) Necessitaram-se de equipamentos de perfuração...",
+                "B) Necessitou-se de equipamentos de perfuração...",
+                "C) Necessitar-se-iam de equipamentos de perfuração..."
+            ],
+            correct: 1,
+            exp: "Justificativa: O verbo necessitar rege a preposição 'de' (transitivo indireto). Nesse caso, a partícula 'SE' atua como Índice de Indeterminação do Sujeito, o que obriga o verbo a permanecer rigorosamente na 3ª pessoa do singular."
+        },
+        {
+            text: "<b>Texto Base XXIX:</b> Os relatórios técnicos, cujas páginas continham dados confidenciais de refino, foram entregues direto à superintendente de logística da Transpetro durante a auditoria bimestral.",
+            q: "71. No Texto Base XXIX, o acento grave indicativo de crase em 'à superintendente' justifica-se gramaticalmente porque:",
+            options: [
+                "A) O termo regente 'entregues' exige a preposição 'A' (quem entrega, entrega algo A alguém) e o termo regido 'superintendente' admite o artigo feminino 'A'.",
+                "B) Trata-se de uma locução adverbial temporal feminina com tempo fixo determinado.",
+                "C) O pronome 'cujas' exige a fusão de vogais idênticas no final do período."
+            ],
+            correct: 0,
+            exp: "Justificativa: Há crase devido à regência do nome/verbo 'entregues' (regente), que pede a preposição 'A', combinada com a presença do artigo definido feminino que acompanha o substantivo feminino 'superintendente' (regido)."
+        },
+        {
+            text: "<b>Texto Base XXIX:</b> Os relatórios técnicos, cujas páginas continham dados confidenciais de refino, foram entregues direto à superintendente de logística da Transpetro durante a auditoria bimestral.",
+            q: "72. Caso o termo feminino 'superintendente' no Texto Base XXIX fosse substituído pelo masculino correspondente 'diretor', o segmento sofreria qual alteração obrigatória na norma padrão?",
+            options: [
+                "A) foram entregues direto a diretor...",
+                "B) foram entregues direto ao diretor...",
+                "C) foram entregues direto no diretor..."
+            ],
+            correct: 1,
+            exp: "Justificativa: A substituição de uma palavra feminina com crase ('à') por uma masculina correspondente resulta na forma 'ao' (preposição A + artigo masculino O), o que comprova a ocorrência do fenômeno da crase na estrutura original."
+        },
+        {
+            text: "<b>Texto Base XXX:</b> Nunca me submeteram aos novos exames admissionais exigidos pela companhia de transporte de combustíveis, embora eu tenha solicitado o agendamento em três oportunidades.",
+            q: "73. No Texto Base XXX, o pronome destacado 'me' encontra-se em posição próclise. Essa colocação pronominal atende à norma culta por causa do seguinte fator:",
+            options: [
+                "A) Do advérbio de tempo 'Nunca', que funciona como uma palavra de sentido negativo atrativa obrigatória.",
+                "B) Da locução concessiva 'embora', que exige a antecipação de pronomes no início do período.",
+                "C) Do uso de um verbo no pretérito, que impede o emprego de estruturas em ênclise."
+            ],
+            correct: 0,
+            exp: "Justificativa: Palavras com valor negativo, como o advérbio 'Nunca', funcionam na sintaxe da norma padrão como autênticos imãs pronominais, exercendo atração obrigatória para a posição de próclise (antes do verbo)."
+        },
+        {
+            text: "<b>Texto Base XXX:</b> Nunca me submeteram aos novos exames admissionais exigidos pela companhia de transporte de combustíveis, embora eu tenha solicitado o agendamento em três oportunidades.",
+            q: "74. No Texto Base XXX, o segmento 'solicitado o agendamento' proíbe terminantemente a inserção de um pronome átono em posição de ênclise ('solicitado-o') porque:",
+            options: [
+                "A) O verbo principal encontra-se flexionado no modo subjuntivo e impede pausas.",
+                "B) De acordo com as regras de colocação pronominal da norma culta, é terminantemente proibido fazer ênclise a verbos no particípio.",
+                "C) O pronome reto 'eu' neutraliza qualquer tentativa de complementação verbal direta."
+            ],
+            correct: 1,
+            exp: "Justificativa: Na gramática normativa da língua portuguesa, a colocação de pronomes átonos em posição enclítica (após o verbo) é terminantemente vedada quando o verbo se encontra na forma nominal do particípio (terminações em -ado / -ido)."
+        },
+        {
+            text: "<b>Texto Base XXXI:</b> Grande parte dos engenheiros seniores assinou o parecer técnico de segurança operacional, mas uma minoria de técnicos se recusou a homologar o documento final.",
+            q: "75. No Texto Base XXXI, a concordância verbal estabelecida em 'Grande parte dos engenheiros seniores assinou' é classificada como:",
+            options: [
+                "A) Errada, pois o sujeito exige obrigatoriamente a flexão verbal no plural ('assinaram').",
+                "B) Facultativa pela norma culta, permitindo concordar com o núcleo partitivo singular ('grande parte') ou com o especificador plural ('engenheiros seniores').",
+                "C) Atrativa puramente nominal, concordando apenas com o adjetivo mais próximo."
+            ],
+            correct: 1,
+            exp: "Justificativa: Com expressões partitivas ('grande parte de', 'a maioria de') seguidas de termo no plural, a norma padrão aceita tanto a concordância no singular (com o núcleo partitivo) quanto no plural (com o especificador plural: 'assinaram')."
+        },
+        {
+            text: "<b>Texto Base XXXI:</b> Grande parte dos engenheiros seniores assinou o parecer técnico de segurança operacional, mas uma minoria de técnicos se recusou a homologar o documento final.",
+            q: "76. No Texto Base XXXI, o fragmento 'se recusou a homologar' cumpre perfeitamente a norma culta quanto à crase porque:",
+            options: [
+                "A) O verbo 'homologar' exige preposição feminina oculta por contexto.",
+                "B) Diante de verbos no infinitivo não ocorre o artigo feminino 'A', tornando o emprego da crase estritamente proibido.",
+                "C) A palavra 'técnicos' exerce atração sobre o conectivo que vem adiante."
+            ],
+            correct: 1,
+            exp: "Justificativa: Não se utiliza sinal indicativo de crase antes de verbos. Formas verbais no infinitivo ('homologar') não admitem artigo definido feminino antes de si, existindo ali apenas a preposição exigida pelo verbo 'recusar'."
+        },
+        {
+            text: "<b>Texto Base XXXII:</b> Os novos parâmetros de vazão do gasoduto obedecem às normas técnicas internacionais de segurança, e a equipe de engenharia deve adequar o fluxo de escoamento imediatamente.",
+            q: "77. No Texto Base XXXII, o uso do acento grave indicativo de crase em 'obedecem às normas' justifica-se gramaticalmente pela:",
+            options: [
+                "A) Regência do verbo 'obedecer', que na norma culta é transitivo indireto e exige a preposição 'A', somada ao artigo plural 'as' que acompanha 'normas'.",
+                "B) Natureza transitiva direta do termo regente, que dispensa preposições aduaneiras.",
+                "C) Presença de uma locução adverbial de modo masculina oculta na frase."
+            ],
+            correct: 0,
+            exp: "Justificativa: Na norma gramatical padrão, o verbo 'obedecer' exige complemento regido pela preposição 'A'. Ocorrendo o substantivo feminino plural 'normas', que aceita o artigo 'as', a fusão dos dois elementos determina o uso obrigatório da crase ('às')."
+        },
+        {
+            text: "<b>Texto Base XXXII:</b> Os novos parâmetros de vazão do gasoduto obedecem às normas técnicas internacionais de segurança, e a equipe de engenharia deve adequar o fluxo de escoamento imediatamente.",
+            q: "78. Caso a palavra feminina plural 'normas' no Texto Base XXXII fosse substituída pelo masculino plural 'regulamentos', o segmento deveria ser alterado para:",
+            options: [
+                "A) obedecem a regulamentos...",
+                "B) obedecem aos regulamentos...",
+                "C) obedecem nos regulamentos..."
+            ],
+            correct: 1,
+            exp: "Justificativa: A substituição do termo feminino plural com crase ('às') pelo masculino correspondente acompanhado de artigo resulta na forma 'aos' (preposição A + artigo os), validando a ocorrência da crase na estrutura original."
+        },
+        {
+            text: "<b>Texto Base XXXIII:</b> Os fiscais de segurança da Transpetro entregaram o relatório à gerência ontem. Concederam-nos total autonomia para aplicar as sanções e multas previstas no edital regulamentar.",
+            q: "79. No Texto Base XXXIII, a estrutura inicial do segundo período 'Concederam-nos' atende à norma culta porque:",
+            options: [
+                "A) Trata-se de uma ênclise obrigatória, uma vez que a gramática normativa proíbe terminantemente iniciar frases com pronomes átonos.",
+                "B) Configura uma próclise facultativa atraída pela pontuação anterior.",
+                "C) O pronome 'nos' atua como sujeito reto da oração de controle."
+            ],
+            correct: 0,
+            exp: "Justificativa: Na norma padrão da língua portuguesa, é proibido iniciar orações ou períodos diretamente com um pronome oblíquo átono (me, te, se, nos, vos, o, a, lhe, etc.). Portanto, após o ponto final, o uso da ênclise ('Concederam-nos') é obrigatório."
+        },
+        {
+            text: "<b>Texto Base XXXIII:</b> Os fiscais de segurança da Transpetro entregaram o relatório à gerência ontem. Concederam-nos total autonomia para aplicar as sanções e multas previstas no edital regulamentar.",
+            q: "80. No Texto Base XXXIII, o termo destacado 'Concederam-nos' classifica-se quanto à sua regência verbal como um verbo:",
+            options: [
+                "A) Transitivo direto, exigindo apenas o pronome como objeto imediato.",
+                "B) Transitivo indireto puro, recusando complementos que não venham regidos por preposição.",
+                "C) Transitivo direto e indireto (bitransitivo), possuindo 'nos' como objeto indireto e 'total autonomia' como objeto direto."
+            ],
+            correct: 2,
+            exp: "Justificativa: Quem concede, concede alguma coisa ('total autonomia' = Objeto Direto) a alguém ('nos' / a nós = Objeto Indireto). Trata-se, portanto, de um verbo transitivo direto e indireto na estrutura sintática."
+        }
+    ];
+
+    let currentQuestionIdx = 0;
+    let totalScore = 0;
+
+    function loadQuestion() {
+        document.getElementById("quiz-screen").style.display = "block";
+        document.getElementById("results-screen").style.display = "none";
+        
+        const qData = questionsData[currentQuestionIdx];
+        
+        document.getElementById("progress-text").innerText = `Questão ${currentQuestionIdx + 61} de 80`;
+        document.getElementById("text-container").innerHTML = qData.text;
+        document.getElementById("question-text").innerText = qData.q;
+        
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+        optionsContainer.classList.remove("disabled");
+        
+        qData.options.forEach((optText, index) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = optText;
+            btn.onclick = () => checkAnswer(index);
+            optionsContainer.appendChild(btn);
+        });
+        
+        const expBox = document.getElementById("explanation-container");
+        expBox.classList.remove("show");
+        expBox.innerHTML = "";
+        
+        document.getElementById("next-btn").style.display = "none";
+    }
+
+    function checkAnswer(selectedIndex) {
+        const qData = questionsData[currentQuestionIdx];
+        const optionsContainer = document.getElementById("options-container");
+        const btns = optionsContainer.getElementsByClassName("option-btn");
+        
+        optionsContainer.classList.add("disabled");
+        
+        const isCorrect = (selectedIndex === qData.correct);
+        if(isCorrect) {
+            totalScore++;
+            btns[selectedIndex].classList.add("selected-correct");
+        } else {
+            btns[selectedIndex].classList.add("selected-incorrect");
+            btns[qData.correct].classList.add("selected-correct");
+        }
+        
+        const expBox = document.getElementById("explanation-container");
+        expBox.classList.add("show");
+        expBox.innerHTML = `<strong>${isCorrect ? "✅ Resposta Correta!" : "❌ Resposta Incorreta."}</strong><br>${qData.exp}`;
+        
+        document.getElementById("next-btn").style.display = "inline-block";
+    }
+
+    function nextQuestion() {
+        currentQuestionIdx++;
+        if(currentQuestionIdx < questionsData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("results-screen").style.display = "block";
+        
+        const finalGrade = ((totalScore / questionsData.length) * 10).toFixed(1);
+        
+        document.getElementById("score-display").innerText = `${totalScore} / ${questionsData.length}`;
+        document.getElementById("grade-display").innerText = `Sua Nota: ${finalGrade} / 10,0`;
+        
+        let comment = "";
+        if(finalGrade >= 8.5) comment = "🔥 Excelente desempenho final! Você domina as regras de ouro da norma padrão exigidas pela Cesgranrio (Crase, Concordância e Regência).";
+        else if(finalGrade >= 6.0) comment = "👍 Bom aproveitamento. Revise os casos proibidos de crase e as regras da partícula SE para consolidar a nota máxima.";
+        else comment = "⚠️ Desempenho de atenção. Sugerimos revisar a impessoalidade dos verbos HAVER e FAZER, além dos fatores atrativos de próclise.";
+        
+        document.getElementById("feedback-message").innerText = comment;
+    }
+
+    function restartQuiz() {
+        currentQuestionIdx = 0;
+        totalScore = 0;
+        loadQuestion();
+    }
+
+    function exitQuiz() {
+        document.getElementById("results-screen").innerHTML = `
+            <h2 style="color: #4a5568; margin-top:40px;">Treino Concluído com Sucesso!</h2>
+            <p>Parabéns por finalizar toda a maratona de 80 questões de Língua Portuguesa focadas na ementa da Transpetro 2026. Você concluiu os 4 blocos teóricos e práticos planejados.</p>
+            <p style="font-weight:bold; color:var(--primary);">Desejamos excelentes estudos e uma vaga garantida no certame!</p>
+        `;
+    }
+
+    window.onload = loadQuestion;
+</script>
+
+</body>
+</html>
