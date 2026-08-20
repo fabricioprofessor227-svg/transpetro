@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Transpetro 2026 - Grupo 1</title>
+    <style>
+        :root {
+            --primary: #008542;
+            --primary-dark: #005c2d;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --correct: #2f855a;
+            --correct-bg: #f0fff4;
+            --incorrect: #c53030;
+            --incorrect-bg: #fff5f5;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 20px;
+            margin: 0;
+        }
+        .quiz-container {
+            max-width: 680px;
+            margin: 40px auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .header {
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .progress-bar {
+            font-size: 14px;
+            color: #718096;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .text-base {
+            background-color: #f8fafc;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border-radius: 0 6px 6px 0;
+        }
+        .question-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-btn {
+            background: none;
+            border: 1px solid var(--border);
+            padding: 12px 15px;
+            text-align: left;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: background 0.2s;
+            color: var(--text);
+        }
+        .option-btn:hover {
+            background: #edf2f7;
+        }
+        .option-btn.selected-correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct) !important;
+            color: #22543d !important;
+            font-weight: bold;
+        }
+        .option-btn.selected-incorrect {
+            background-color: var(--incorrect-bg) !important;
+            border-color: var(--incorrect) !important;
+            color: #742a2a !important;
+            font-weight: bold;
+        }
+        .explanation-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            display: none;
+        }
+        .explanation-box.show {
+            display: block;
+            background-color: #f7fafc;
+            border: 1px solid var(--border);
+        }
+        .nav-actions {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .action-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .action-btn:hover {
+            background-color: var(--primary-dark);
+        }
+        .disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        .results-screen {
+            text-align: center;
+            display: none;
+        }
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+        .final-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .btn-secondary {
+            background-color: #4a5568;
+        }
+        .btn-secondary:hover {
+            background-color: #2d3748;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="quiz-screen">
+        <div class="header">
+            <div class="progress-bar" id="progress-text">Questão 1 de 20</div>
+            <h2 style="margin:0; font-size:18px; color:var(--primary);">Simulado Transpetro — Língua Portuguesa</h2>
+        </div>
+        <div class="text-base" id="text-container"></div>
+        <div class="question-title" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        <div class="explanation-box" id="explanation-container"></div>
+        <div class="nav-actions">
+            <button class="action-btn" id="next-btn" onclick="nextQuestion()" style="display:none;">Avançar ➔</button>
+        </div>
+    </div>
+
+    <div class="results-screen" id="results-screen">
+        <h2 style="color:var(--primary);">🎯 Simulado Concluído!</h2>
+        <p>Você finalizou o Grupo 1 de questões.</p>
+        <div class="score" id="score-display">0 / 20</div>
+        <p id="grade-display" style="font-size: 18px; font-weight:bold;"></p>
+        <p id="feedback-message"></p>
+        <div class="final-actions">
+            <button class="action-btn" onclick="restartQuiz()">Refazer Simulado</button>
+            <button class="action-btn btn-secondary" onclick="exitQuiz()">Encerrar Treino</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questionsData = [
+        {
+            text: "<b>Texto Base I:</b> A transição energética global impõe às companhias de logística de hidrocarbonetos uma reestruturação que vai além do mero discurso ambiental. Na Transpetro, a otimização das frotas marítimas e a digitalização das faixas de dutos deixaram de ser medidas de contenção de despesas para se tornarem imperativos de sobrevivência de mercado.",
+            q: "1. Com base no Texto Base I, depreende-se do fragmento que a digitalização das faixas de dutos na empresa:",
+            options: [
+                "A) Foi desenhada originalmente para mitigar impactos ambientais severos nas fronteiras agrícolas.",
+                "B) Mudou de status, passando de uma estratégia de economia interna para uma necessidade de sobrevivência no mercado.",
+                "C) Encontra-se paralisada devido às contestações públicas levantadas pelos críticos do setor."
+            ],
+            correct: 1,
+            exp: "Justificativa: O texto afirma expressamente que as medidas 'deixaram de ser medidas de contenção de despesas para se tornarem imperativos de sobrevivência de mercado', validando a alternativa B."
+        },
+        {
+            text: "<b>Texto Base I:</b> Na Transpetro, a otimização das frotas marítimas e a digitalização das faixas de dutos deixaram de ser medidas de contenção de despesas para se tornarem imperativos de sobrevivência de mercado.",
+            q: "2. No Texto Base I, o vocábulo 'imperativos' pode ser substituído, sem alteração do sentido original, por:",
+            options: [
+                "A) conselhos.",
+                "B) exigências.",
+                "C) bônus."
+            ],
+            correct: 1,
+            exp: "Justificativa: No contexto, 'imperativos' refere-se a deveres, obrigações ou exigências críticas para que a empresa continue competitiva no mercado."
+        },
+        {
+            text: "<b>Texto Base I:</b> Críticos argumentam que a dependência do petróleo torna esse movimento lento; contudo, os aportes robustos em sistemas automáticos de monitoramento ambiental indicam que a corporação busca blindar sua operação contra passivos ecológicos...",
+            q: "3. No trecho selecionado, o conectivo 'contudo' estabelece uma relação gramatical de:",
+            options: [
+                "A) Conclusão sobre as críticas direcionadas à estatal.",
+                "B) Explicação detalhada sobre o funcionamento dos aportes.",
+                "C) Contraste/oposição entre a lentidão apontada pelos críticos e as ações de investimento da empresa."
+            ],
+            correct: 2,
+            exp: "Justificativa: 'Contudo' é uma conjunção adversativa clássica. Ela serve para contrapor ideias, apresentando um contraponto à lentidão citada."
+        },
+        {
+            text: "<b>Texto Base I:</b> ...os aportes robustos em sistemas automáticos de monitoramento ambiental indicam que a corporação busca blindar sua operação contra passivos ecológicos e sanções regulatórias severas...",
+            q: "4. No segmento acima, a palavra 'blindar' assume o sentido contextual de:",
+            options: [
+                "A) Revestir fisicamente os ativos de transporte com ligas metálicas.",
+                "B) Proteger a empresa contra prejuízos financeiros e punições regulatórias na esfera ambiental.",
+                "C) Ocultar falhas do sistema operacional do conhecimento público."
+            ],
+            correct: 1,
+            exp: "Justificativa: 'Blindar sua operação contra passivos ecológicos' significa, em sentido figurado, proteger juridicamente e operacionalmente a estrutura corporativa contra multas e sanções."
+        },
+               {
+            text: "<b>Texto Base I:</b> ...os aportes robustos em sistemas automáticos de monitoramento ambiental indicam que a corporação busca blindar sua operação...",
+            q: "5. Em '...indicam que a corporação busca blindar sua operação...', o pronome possessivo 'sua' realiza uma coesão referencial que retoma o termo:",
+            options: [
+                "A) 'transição energética global'.",
+                "B) 'corporação'.",
+                "C) 'monitoramento'."
+            ],
+            correct: 1,
+            exp: "Justificativa: O pronome 'sua' faz referência direta à operação pertencente à 'corporação', evitando a repetição da palavra."
+        },
+        {
+            text: "<b>Texto Base I:</b> ...contudo, os aportes robustos em sistemas automáticos de monitoramento ambiental indicam que a corporação busca blindar sua operação...",
+            q: "6. Na expressão 'aportes robustos', o adjetivo grifado confere ao substantivo a ideia de investimentos:",
+            options: [
+                "A) Volumosos, expressivos e consolidados em termos de capital.",
+                "B) Rígidos e inflexíveis a renegociações.",
+                "C) Arriscados e sem garantia real de retorno."
+            ],
+            correct: 0,
+            exp: "Justificativa: Na linguagem econômica e administrativa, investimentos robustos são aportes financeiros de grande vulto, expressivos e sólidos."
+        },
+        {
+            text: "<b>Texto Base I:</b> ...busca blindar sua operação contra passivos ecológicos e sanções regulatórias severas, sem abrir mão da eficiência operacional de que depende o abastecimento nacional.",
+            q: "7. O termo 'de que' introduz uma oração que cumpre o papel de:",
+            options: [
+                "A) Explicar que o abastecimento nacional independe do refino marítimo.",
+                "B) Vincular diretamente a manutenção da produtividade técnica à estabilidade de distribuição de combustíveis do país.",
+                "C) Condicionar a sobrevivência do abastecimento à extinção total do uso de petróleo."
+            ],
+            correct: 1,
+            exp: "Justificativa: Ao classificar a eficiência operacional como algo 'de que depende o abastecimento', o texto mostra que o país precisa dessa eficiência técnica para não sofrer desabastecimento."
+        },
+
+        {
+            text: "<b>Texto Base II:</b> A cultura de segurança em plataformas petrolíferas exige dos operadores uma vigilância constante e intransigente. Pequenos desvios procedimentais, que poderiam parecer irrelevantes em ambiente fabril comum, convertem-se em gatilhos para acidentes catastróficos em alto-mar.",
+            q: "8. A principal tese defendida pelo autor no Texto Base II reside na afirmação de que:",
+            options: [
+                "A) O modal fabril comum é muito mais moderno que o modal marítimo offshore.",
+                "B) Pequenas falhas de procedimento operacionais têm potencial de destruição amplificado devido à natureza do ambiente de plataformas.",
+                "C) Os manuais técnicos precisam de flexibilização imediata para agilizar a produção diária."
+            ],
+            correct: 1,
+            exp: "Justificativa: O cerne do argumento do texto demonstra que um desvio irrelevante em terra ganha proporções catastróficas em alto-mar."
+        },
+        {
+            text: "<b>Texto Base II:</b> Por essa razão, os manuais técnicos não são meras recomendações sugeridas; ao contrário, representam normas cogentes cuja aplicação irrestrita garante a incolumidade das tripulações.",
+            q: "9. No trecho acima, o adjetivo 'cogentes' significa que as regras e manuais são:",
+            options: [
+                "A) Opcionais, cabendo ao operador decidir o momento adequado de segui-las.",
+                "B) Obrigatórias, mandatórias e de cumprimento legal vinculante.",
+                "C) Ultrapassadas e em processo de revisão técnica."
+            ],
+            correct: 1,
+            exp: "Justificativa: 'Normas cogentes' é um termo técnico para regras imperativas, de observância obrigatória absoluta, que não admitem exceções por conveniência individual."
+        },
+        {
+            text: "<b>Texto Base II:</b> Por essa razão, os manuais técnicos não são meras recomendações sugeridas; ao contrário, representam normas cogentes cuja aplicação irrestrita garante a incolumidade das tripulações.",
+            q: "10. O termo 'incolumidade', empregado no encerramento do período, equivale semanticamente a:",
+            options: [
+                "A) Produtividade acelerada das equipes de turno.",
+                "B) Treinamento internacional obrigatório.",
+                "C) Preservação da integridade física e segurança contra perigos ou lesões."
+            ],
+            correct: 2,
+            exp: "Justificativa: Incolumidade significa manter algo ou alguém indene, livre de danos, protegido contra acidentes ou lesões físicas."
+        },
+        {
+            text: "<b>Texto Base II:</b> ...ao contrário, representam normas cogentes cuja aplicação irrestrita garante a incolumidade das tripulações.",
+            q: "11. Identifique o elemento textual de posse recuperado pelo pronome relativo 'cuja':",
+            options: [
+                "A) 'normas cogentes'",
+                "B) 'aplicação irrestrita'",
+                "C) 'tripulações'"
+            ],
+            correct: 0,
+            exp: "Justificativa: O pronome 'cuja' concorda com o termo posterior ('aplicação'), mas indica que a aplicação pertence às 'normas cogentes' mencionadas anteriormente."
+        },
+        {
+            text: "<b>Texto Base II:</b> Mitigar falhas na comunicação interna é, portanto, o principal pilar para afastar a iminência de riscos operacionais complexos nas bacias petrolíferas.",
+            q: "12. No início do último período, o termo 'portanto' liga as ideias à conclusão, podendo ser substituído por:",
+            options: [
+                "A) Contudo.",
+                "B) Destarte.",
+                "C) Conquanto."
+            ],
+            correct: 1,
+            exp: "Justificativa: 'Destarte' é um conectivo clássico de valor conclusivo, operando como sinônimo formal perfeito para 'portanto' ou 'assim sendo'."
+        },
+        {
+            text: "<b>Texto Base II:</b> Mitigar falhas na comunicação interna é, portanto, o principal pilar para afastar a iminência de riscos operacionais complexos nas bacias petrolíferas.",
+            q: "13. No encerramento do texto, a palavra 'iminência' refere-se a um risco que:",
+            options: [
+                "A) É muito famoso ou ilustre na engenharia.",
+                "B) Está prestes a acontecer ou se concretizar em curto espaço de tempo.",
+                "C) Já ocorreu e gerou passivos históricos."
+            ],
+            correct: 1,
+            exp: "Justificativa: Iminência (com i) aponta para a proximidade de ocorrência (algo que está prestes a explodir ou acontecer). Não confunda com eminência (com e), que traduz distinção."
+        },
+        {
+            text: "<b>Texto Base II:</b> Pequenos desvios procedimentais convertem-se em gatilhos para acidentes catastróficos em alto-mar. Por essa razão, os manuais técnicos não são meras recomendações...",
+            q: "14. O mecanismo de coesão textual operado por 'Por essa razão...' conecta o início da frase:",
+            options: [
+                "A) À periculosidade gerada pelos pequenos desvios em ambiente offshore abordados anteriormente.",
+                "B) À necessidade urgente de aumentar o salário dos operadores terrestres.",
+                "C) À fragilidade financeira corporativa da malha logística."
+            ],
+            correct: 0,
+            exp: "Justificativa: 'Por essa razão' recupera anafórica e causalmente o fato exposto na frase anterior: o perigo destrutivo dos pequenos erros procedimentais em alto-mar."
+        },
+        {
+            text: "<b>Texto Base III:</b> O gerenciamento de riscos na malha de dutos terrestres exige a superação de desafios estruturais crônicos. A presença de assentamentos urbanos adjacentes às faixas de servidão gera um cenário complexo, no qual conflitos de interesse entre a expansão imobiliária e a segurança operacional ganham relevo.",
+            q: "15. De acordo com o Texto Base III, a proximidade de moradias urbanas junto às faixas de servidão provoca:",
+            options: [
+                "A) A suspensão compulsória de todo o fornecimento logístico do país.",
+                "B) Um embate de interesses práticos entre o avanço imobiliário das cidades e os protocolos de segurança dos dutos da empresa.",
+                "C) Uma redução imediata nos custos de manutenção governamental."
+            ],
+            correct: 1,
+            exp: "Justificativa: O texto explicita a existência de um conflito de interesses diretos entre a expansão urbana de moradias e as regras exigidas para garantir a segurança operacional dos dutos subterrâneos."
+        },
+        {
+            text: "<b>Texto Base III:</b> A empresa tem buscado mitigar esses impactos por meio de campanhas de conscientização social; essa abordagem, embora considerada paliativa por setores técnicos mais radicais, tem evitado intervenções civis drásticas...",
+            q: "16. No trecho acima, a expressão 'setores técnicos mais radicais' identifica grupos que provavelmente:",
+            options: [
+                "A) Defendem soluções estritamente baseadas em engenharia pesada ou remoção estrutural rígida, vendo as ações educativas como superficiais.",
+                "B) Apoiam o crescimento desordenado e ilegal de assentamentos urbanos.",
+                "C) Desejam a paralisação completa de todas as atividades de transporte de dutos."
+            ],
+            correct: 0,
+            exp: "Justificativa: Ao qualificarem a conscientização como 'paliativa' (provisória), esses setores sinalizam que preferem soluções definitivas de engenharia ou isolamento civil."
+        },
+        {
+            text: "<b>Texto Base III:</b> A empresa tem buscado mitigar esses impactos por meio de campanhas de conscientização social...",
+            q: "17. No Texto Base III, a palavra 'mitigar' possui sinônimo contextual exato em:",
+            options: [
+                "A) Exacerbar.",
+                "B) Atenuar.",
+                "C) Postergar."
+            ],
+            correct: 1,
+            exp: "Justificativa: Mitigar significa aliviar, diminuir, abrandar ou atenuar o impacto negativo de uma crise ou risco."
+        },
+        {
+            text: "<b>Texto Base III:</b> ...essa abordagem, embora considerada paliativa por setores técnicos mais radicais, tem evitado intervenções civis drásticas...",
+            q: "18. No sintagma acima, o conectivo em destaque 'embora' introduz uma oração que carrega o valor semântico de:",
+            options: [
+                "A) Concessão (uma barreira opinativa que não invalida a vitória real obtida pela ação).",
+                "B) Consequência lógica imediata.",
+                "C) Causa geradora do impasse urbano."
+            ],
+            correct: 0,
+            exp: "Justificativa: 'Embora' é a conjunção concessiva por excelência. Indica uma oposição ou ressalva que, contudo, é incapaz de impedir a realização ou o sucesso da oração principal."
+        },
+        {
+            text: "<b>Texto Base III:</b> ...essa abordagem, embora considerada paliativa por setores técnicos mais radicais, tem evitado intervenções civis drásticas...",
+            q: "19. O adjetivo 'paliativa' qualifica o termo 'abordagem' sinalizando que a ação da empresa é percebida como:",
+            options: [
+                "A) Definitiva, erradicando o problema para as próximas gerações.",
+                "B) Provisória, atuando como um alívio temporário sem atuar diretamente na causa raiz estrutural.",
+                "C) Ilegal perante a regulação do direito de propriedade civil."
+            ],
+            correct: 1,
+            exp: "Justificativa: Uma medida paliativa serve para atenuar sintomas ou adiar o problema, sem de fato trazer a cura ou a resolução definitiva do cenário crítico."
+        },
+        {
+            text: "<b>Texto Base III:</b> ...A presença de assentamentos urbanos adjacentes às faixas de servidão gera um cenário complexo, no qual conflitos de interesse entre a expansão imobiliária e a segurança operacional ganham relevo.",
+            q: "20. Na conclusão do fragmento acima, a locução 'ganham relevo' traduz semanticamente a ideia de que os conflitos:",
+            options: [
+                "A) Foram mitigados totalmente via satélites da segurança corporativa.",
+                "B) Adquirem destaque, importância ou tornam-se visíveis e de atenção prioritária.",
+                "C) Tornam-se obsoletos frente aos novos investimentos técnicos."
+            ],
+            correct: 1,
+            exp: "Justificativa: 'Ganhar relevo' é o mesmo que destacar-se, sobressair, ganhar visibilidade ou assumir um papel de central importância em um debate técnico."
+        }
+    ];
+
+    let currentQuestionIdx = 0;
+    let totalScore = 0;
+
+    function loadQuestion() {
+        document.getElementById("quiz-screen").style.display = "block";
+        document.getElementById("results-screen").style.display = "none";
+        
+        const qData = questionsData[currentQuestionIdx];
+        
+        document.getElementById("progress-text").innerText = `Questão ${currentQuestionIdx + 1} de ${questionsData.length}`;
+        document.getElementById("text-container").innerHTML = qData.text;
+        document.getElementById("question-text").innerText = qData.q;
+        
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+        optionsContainer.classList.remove("disabled");
+        
+        qData.options.forEach((optText, index) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = optText;
+            btn.onclick = () => checkAnswer(index);
+            optionsContainer.appendChild(btn);
+        });
+        
+        const expBox = document.getElementById("explanation-container");
+        expBox.classList.remove("show");
+        expBox.innerHTML = "";
+        
+        document.getElementById("next-btn").style.display = "none";
+    }
+
+    function checkAnswer(selectedIndex) {
+        const qData = questionsData[currentQuestionIdx];
+        const optionsContainer = document.getElementById("options-container");
+        const btns = optionsContainer.getElementsByClassName("option-btn");
+        
+        optionsContainer.classList.add("disabled");
+        
+        const isCorrect = (selectedIndex === qData.correct);
+        if(isCorrect) {
+            totalScore++;
+            btns[selectedIndex].classList.add("selected-correct");
+        } else {
+            btns[selectedIndex].classList.add("selected-incorrect");
+            btns[qData.correct].classList.add("selected-correct");
+        }
+        
+        const expBox = document.getElementById("explanation-container");
+        expBox.classList.add("show");
+        expBox.innerHTML = `<strong>${isCorrect ? "✅ Resposta Correta!" : "❌ Resposta Incorreta."}</strong><br>${qData.exp}`;
+        
+        document.getElementById("next-btn").style.display = "inline-block";
+    }
+
+    function nextQuestion() {
+        currentQuestionIdx++;
+        if(currentQuestionIdx < questionsData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("results-screen").style.display = "block";
+        
+        const finalGrade = ((totalScore / questionsData.length) * 10).toFixed(1);
+        
+        document.getElementById("score-display").innerText = `${totalScore} / ${questionsData.length}`;
+        document.getElementById("grade-display").innerText = `Sua Nota: ${finalGrade} / 10,0`;
+        
+        let comment = "";
+        if(finalGrade >= 8.5) comment = "🔥 Excelente aproveitamento! Sua base de Interpretação e Semântica está afiada para a Cesgranrio.";
+        else if(finalGrade >= 6.0) comment = "👍 Bom desempenho. Ajuste os detalhes apontados nas justificativas para consolidar o nível avançado.";
+        else comment = "⚠️ Desempenho de atenção. Recomendamos ler atentamente os fragmentos textuais focando nas relações de coesão.";
+        
+        document.getElementById("feedback-message").innerText = comment;
+    }
+
+    function restartQuiz() {
+        currentQuestionIdx = 0;
+        totalScore = 0;
+        loadQuestion();
+    }
+
+    function exitQuiz() {
+        document.getElementById("results-screen").innerHTML = `
+            <h2 style="color: #4a5568; margin-top:40px;">Treino Encerrado.</h2>
+            <p>Seu progresso foi finalizado com sucesso. Quando quiser iniciar o próximo grupo de matérias, basta solicitar aqui no chat!</p>
+        `;
+    }
+
+    window.onload = loadQuestion;
+</script>
+
+</body>
+</html>
