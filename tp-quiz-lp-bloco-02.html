@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Transpetro 2026 - Grupo 2</title>
+    <style>
+        :root {
+            --primary: #008542;
+            --primary-dark: #005c2d;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --correct: #2f855a;
+            --correct-bg: #f0fff4;
+            --incorrect: #c53030;
+            --incorrect-bg: #fff5f5;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 20px;
+            margin: 0;
+        }
+        .quiz-container {
+            max-width: 680px;
+            margin: 40px auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .header {
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .progress-bar {
+            font-size: 14px;
+            color: #718096;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .text-base {
+            background-color: #f8fafc;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border-radius: 0 6px 6px 0;
+        }
+        .question-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-btn {
+            background: none;
+            border: 1px solid var(--border);
+            padding: 12px 15px;
+            text-align: left;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: background 0.2s;
+            color: var(--text);
+        }
+        .option-btn:hover {
+            background: #edf2f7;
+        }
+        .option-btn.selected-correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct) !important;
+            color: #22543d !important;
+            font-weight: bold;
+        }
+        .option-btn.selected-incorrect {
+            background-color: var(--incorrect-bg) !important;
+            border-color: var(--incorrect) !important;
+            color: #742a2a !important;
+            font-weight: bold;
+        }
+        .explanation-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            display: none;
+        }
+        .explanation-box.show {
+            display: block;
+            background-color: #f7fafc;
+            border: 1px solid var(--border);
+        }
+        .nav-actions {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .action-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .action-btn:hover {
+            background-color: var(--primary-dark);
+        }
+        .disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        .results-screen {
+            text-align: center;
+            display: none;
+        }
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+        .final-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .btn-secondary {
+            background-color: #4a5568;
+        }
+        .btn-secondary:hover {
+            background-color: #2d3748;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="quiz-screen">
+        <div class="header">
+            <div class="progress-bar" id="progress-text">Questão 21 de 40</div>
+            <h2 style="margin:0; font-size:18px; color:var(--primary);">Simulado Transpetro — Língua Portuguesa</h2>
+        </div>
+        <div class="text-base" id="text-container"></div>
+        <div class="question-title" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        <div class="explanation-box" id="explanation-container"></div>
+        <div class="nav-actions">
+            <button class="action-btn" id="next-btn" onclick="nextQuestion()" style="display:none;">Avançar ➔</button>
+        </div>
+    </div>
+
+    <div class="results-screen" id="results-screen">
+        <h2 style="color:var(--primary);">🎯 Simulado Concluído!</h2>
+        <p>Você finalizou o Grupo 2 de questões.</p>
+        <div class="score" id="score-display">0 / 20</div>
+        <p id="grade-display" style="font-size: 18px; font-weight:bold;"></p>
+        <p id="feedback-message"></p>
+        <div class="final-actions">
+            <button class="action-btn" onclick="restartQuiz()">Refazer Simulado</button>
+            <button class="action-btn btn-secondary" onclick="exitQuiz()">Encerrar Treino</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questionsData = [
+        {
+            text: "<b>Texto Base IV:</b> Se a equipe de engenharia realizasse a vistoria preventiva na rede de distribuição semestralmente, o sistema logístico não sofreria interrupções abruptas em decorrência do desgaste material das conexões de escoamento secundário.",
+            q: "21. No Texto Base IV, as formas verbais 'realizasse' e 'sofreria' indicam, correta e respectivamente, os seguintes tempos e modos verbais da norma culta:",
+            options: [
+                "A) Pretérito Perfeito do Indicativo e Futuro do Presente do Indicativo.",
+                "B) Pretérito Imperfeito do Subjuntivo e Futuro do Pretérito do Indicativo.",
+                "C) Pretérito Mais-Que-Perfeito do Subjuntivo e Presente do Indicativo."
+            ],
+            correct: 1,
+            exp: "Justificativa: O verbo 'realizasse' (terminação -sse) encontra-se no Pretérito Imperfeito do Subjuntivo, denotando uma condição hipotética no passado. O verbo 'sofreria' (terminação -ria) está no Futuro do Pretérito do Indicativo, marcando uma ação consequente condicionada."
+        },
+        {
+            text: "<b>Texto Base IV:</b> Se a equipe de engenharia realizasse a vistoria preventiva na rede de distribuição semestralmente, o sistema logístico não sofreria interrupções abruptas...",
+            q: "22. Mantendo-se a correta correlação verbal e o sentido de hipótese e consequência do Texto Base IV, caso o primeiro verbo seja alterado para 'realizar', a segunda forma verbal deve ser ajustada para:",
+            options: [
+                "A) sofrerá.",
+                "B) sofrera.",
+                "C) sofria."
+            ],
+            correct: 0,
+            exp: "Justificativa: A substituição do Imperfeito do Subjuntivo pelo Futuro do Subjuntivo ('realizar') exige que a oração principal adote o Futuro do Presente do Indicativo ('sofrerá') para manter a coerência gramatical: 'Se realizar..., não sofrerá'."
+        },
+        {
+            text: "<b>Texto Base V:</b> Durante a reunião de alinhamento com a diretoria técnica, os supervisores de manutenção explicaram o porquê de os prazos de calibração de sensores estarem atrasados, visto que as peças sobressalentes retidas na alfândega aduaneira por que passaram geraram gargalos.",
+            q: "23. No Texto Base V, os termos sublinhados 'o porquê' e 'por que' justificam-se gramaticalmente porque:",
+            options: [
+                "A) Ambos funcionam como substantivos sinônimos de motivo ou razão na frase.",
+                "B) O primeiro é um substantivo que equivale a 'a razão' (precedido de artigo), e o segundo equivale a 'pelas quais' (preposição + pronome relativo).",
+                "C) O primeiro introduz uma pergunta direta e o segundo finaliza uma explicação casual."
+            ],
+            correct: 1,
+            exp: "Justificativa: 'O porquê' (com acento e junto) atua como substantivo por estar antecedido pelo artigo 'o'. O segmento 'por que' (separado e sem acento) desdobra-se na preposição exigida pelo verbo passar combinada com o pronome relativo que retoma 'peças sobressalentes' (pelas quais passaram)."
+        },
+        {
+            text: "<b>Texto Base V:</b> ...os supervisores de manutenção explicaram o porquê de os prazos de calibração de sensores estarem atrasados, visto que as peças sobressalentes retidas na alfândega aduaneira por que passaram geraram gargalos.",
+            q: "24. No Texto Base V, a locução conjuntiva 'visto que' pode ser substituída sem qualquer prejuízo à correção gramatical e ao sentido original por:",
+            options: [
+                "A) portanto.",
+                "B) contanto que.",
+                "C) porquanto."
+            ],
+            correct: 2,
+            exp: "Justificativa: 'Visto que' é uma locução de valor explicativo/causal. A conjunção 'porquanto' desempenha exatamente a mesma função sintático-semântica de introduzir a causa ou explicação do fato anterior."
+        },
+      
+  {
+            text: "<b>Texto Base VI:</b> O inspetor naval constatou que o navio petroleiro atracara no terminal marítimo com avarias na popa. Caso a tripulação detectasse o vazamento antes de o óleo alcançar a enseada, o impacto na fauna teria sido substancialmente menor.",
+            q: "25. No Texto Base VI, a forma verbal 'atracara' indica uma ação que ocorreu:",
+            options: [
+                "A) No momento exato em que o inspetor fazia a constatação visual no porto.",
+                "B) De forma contínua e repetida durante toda a semana de navegação.",
+                "C) Antes de outra ação também já passada, que foi o ato de o inspetor constatar."
+            ],
+            correct: 2,
+            exp: "Justificativa: O verbo 'atracara' está conjugado no Pretérito Mais-Que-Perfeito do Indicativo. Na norma culta, esse tempo indica um fato passado ocorrido anteriormente a outro evento também já concluído no passado."
+        },
+        {
+            text: "<b>Texto Base VI:</b> O inspetor naval constatou que o navio petroleiro atracara no terminal marítimo com avarias na popa. Caso a tripulação detectasse o vazamento antes de o óleo alcançar a enseada, o impacto na fauna teria sido substancialmente menor.",
+            q: "26. Em 'Caso a tripulação detectasse...', o conectivo destacado e o modo verbal do verbo 'detectasse' estabelecem, juntos, uma ideia de:",
+            options: [
+                "A) Concessão indiscutível diante de um fato amplamente comprovado no porto.",
+                "B) Hipótese ou condição, típica do modo subjuntivo, associada a uma possibilidade não realizada.",
+                "C) Certeza absoluta no passado, justificada pelo uso do modo indicativo corporativo."
+            ],
+            correct: 1,
+            exp: "Justificativa: A conjunção 'Caso' associada ao Pretérito Imperfeito do Subjuntivo ('detectasse') constrói uma estrutura condicional/hipotética, apontando uma situação imaginária e sua possível consequência."
+        },
+        {
+            text: "<b>Texto Base VII:</b> A implementação rápida dos novos softwares de automação nos dutos foi considerada mal-sucedida pela gerência, pois os técnicos agiram mau durante o treinamento, demonstrando resistência à modernização dos processos.",
+            q: "27. No Texto Base VII, há desvios quanto às regras de ortografia oficial da norma culta em:",
+            options: [
+                "A) 'software' e 'treinamento', que deveriam obrigatoriamente estar aportuguesados.",
+                "B) 'mal-sucedida' (que não deve ter hífen após o Novo Acordo) e 'mau' (que deveria ser grafado como o advérbio 'mal').",
+                "C) 'automação' e 'gerência', que ferem as regras de acentuação gráfica vigentes."
+            ],
+            correct: 1,
+            exp: "Justificativa: O antônimo de 'agiram bem' é 'agiram mal' (com L), tratando-se de um advérbio de modo, e não do adjetivo 'mau' (com U). Além disso, pelo Novo Acordo Ortográfico, o hífen cai em 'malsucedida' porque o segundo elemento começa com 's', devendo a consoante ser duplicada."
+        },
+        {
+            text: "<b>Texto Base VII:</b> A implementação rápida dos novos softwares de automação nos dutos foi considerada mal-sucedida pela gerência, pois os técnicos agiram mau durante o treinamento, demonstrando resistência à modernização dos processos.",
+            q: "28. No Texto Base VII, a palavra 'modernização' é formada pelo processo de derivação:",
+            options: [
+                "A) Sufixal, a partir do adjetivo 'moderno' com o acréscimo do sufixo '-ização'.",
+                "B) Prefixal, pela adjunção de um elemento semântico anterior à raiz nominal.",
+                "C) Parassintética, exigindo a inclusão simultânea de um prefixo e de um sufixo obrigatoriamente."
+            ],
+            correct: 0,
+            exp: "Justificativa: A palavra surge a partir da base 'moderno'. O acréscimo do sufixo '-izar' forma o verbo 'modernizar', que posteriormente recebe o sufixo '-ção' para criar o substantivo abstrato 'modernização'."
+        },
+        {
+            text: "<b>Texto Base VIII:</b> Os engenheiros químicos que desenvolvem os novos polímeros de vedação para os tanques de armazenamento de combustível da Transpetro viajarão amanhã para a refinaria de teste.",
+            q: "29. No Texto Base VIII, o vocábulo destacado 'que' classifica-se morfologicamente como:",
+            options: [
+                "A) Conjunção integrante, pois introduz uma explicação que completa o sentido do verbo.",
+                "B) Pronome relativo, visto que retoma o termo antecedente 'Os engenheiros químicos'.",
+                "C) Advérbio de intensidade, modificando o sentido do adjetivo que vem logo em seguida."
+            ],
+            correct: 1,
+            exp: "Justificativa: O 'que' atua como pronome relativo porque substitui o termo 'Os engenheiros químicos' na oração subordinada adjetiva ('Os engenheiros químicos desenvolvem os novos polímeros...'), exercendo papel de coesão."
+        },
+        {
+            text: "<b>Texto Base VIII:</b> Os engenheiros químicos que desenvolvem os novos polímeros de vedação para os tanques de armazenamento de combustível da Transpetro viajarão amanhã para a refinaria de teste.",
+            q: "30. No Texto Base VIII, a forma verbal 'viajarão' indica um fato futuro. Caso a banca peça para reescrever o trecho indicando uma ação que acontecia de forma habitual no passado, a forma correta será:",
+            options: [
+                "A) viajaram.",
+                "B) viajavam.",
+                "C) viajariam."
+            ],
+            correct: 1,
+            exp: "Justificativa: O Pretérito Imperfeito do Indicativo ('viajavam') é o tempo verbal adequado para expressar ações habituais, contínuas ou repetidas no passado."
+        },
+        {
+            text: "<b>Texto Base IX:</b> A diretoria da empresa não se opõe a que os técnicos realizem cursos externos, desde que tais treinamentos tragam benefícios diretos para a segurança das operações logísticas.",
+            q: "31. No Texto Base IX, a forma verbal 'tragam' está flexionada no Presente do Subjuntivo por exigência gramatical da locução:",
+            options: [
+                "A) 'não se opõe a que', que indica uma certeza absoluta da diretoria.",
+                "B) 'desde que', que introduz uma oração subordinada condicional, exigindo o modo da hipótese.",
+                "C) 'para que', que oculta uma finalidade temporal já concluída no setor."
+            ],
+            correct: 1,
+            exp: "Justificativa: A locução conjuntiva 'desde que' possui valor condicional e, na norma culta, exige o modo Subjuntivo ('tragam') para marcar a subordinação e a hipótese da condição."
+        },
+        {
+            text: "<b>Texto Base IX:</b> A diretoria da empresa não se opõe a que os técnicos realizem cursos externos, desde que tais treinamentos tragam benefícios diretos para a segurança das operações logísticas.",
+            q: "32. No Texto Base IX, a palavra destacada 'diretos' classifica-se morfologicamente como:",
+            options: [
+                "A) Advérbio, pois modifica a forma verbal 'tragam' indicando o modo da ação.",
+                "B) Substantivo, pois designa uma classe específica de vantagens operacionais.",
+                "C) Adjetivo, visto que qualifica e concorda em gênero e número com o substantivo 'benefícios'."
+            ],
+            correct: 2,
+            exp: "Justificativa: 'Diretos' acompanha o substantivo masculino plural 'benefícios', atribuindo-lhe uma característica específica, o que configura a classe dos adjetivos."
+        },
+        {
+            text: "<b>Texto Base X:</b> O novo superintendente agiu de forma bastante sensata ao paralisar as atividades da plataforma após o alerta meteorológico de ressaca marítima.",
+            q: "33. No Texto Base X, o termo sublinhado 'bastante' funciona morfologicamente como:",
+            options: [
+                "A) Advérbio de intensidade, pois modifica o adjetivo 'sensata' aumentando a sua força determinativa.",
+                "B) Pronome indefinido, porque acompanha um substantivo de maneira vaga e imprecisa.",
+                "C) Adjetivo qualificativo, pois indica uma característica própria do superintendente técnico."
+            ],
+            correct: 0,
+            exp: "Justificativa: O termo 'bastante' está modificando o adjetivo 'sensata'. Como é invariável nesse contexto (não vai para o plural), classifica-se como advérbio de intensidade."
+        },
+        {
+            text: "<b>Texto Base X:</b> O novo superintendente agiu de forma bastante sensata ao paralisar as atividades da plataforma após o alerta meteorológico de ressaca marítima.",
+            q: "34. Caso o substantivo 'superintendente' seja alterado para o plural ('Os novos superintendentes'), quantas outras palavras do Texto Base X deverão obrigatoriamente ir para o plural por concordância nominal?",
+            options: [
+                "A) Apenas duas palavras: 'O' e 'novo'.",
+                "B) Três palavras: 'O', 'novo' e 'sensata'.",
+                "C) Quatro palavras: 'O', 'novo', 'bastante' e 'sensata'."
+            ],
+            correct: 0,
+            exp: "Justificativa: A alteração afeta apenas o artigo 'O' e o adjetivo 'novo' ('Os novos superintendentes'). A palavra 'sensata' qualifica 'forma' (que continua no singular), e 'bastante' é advérbio (invariável)."
+        },
+        {
+            text: "<b>Texto Base XI:</b> A manutenção dos navios-tanque deve ser realizada semestralmente. Caso a gerência houvesse autorizado o orçamento extra, os engenheiros teriam reparado o motor de bombordo a tempo de evitar o atraso na entrega do óleo cru.",
+            q: "35. No Texto Base XI, a locução verbal 'houvesse autorizado' expressa uma ideia de:",
+            options: [
+                "A) Certeza absoluta sobre uma ação comercial realizada no porto.",
+                "B) Uma condição ou hipótese no passado que acabou não se concretizando.",
+                "C) Uma ação futura com alta probabilidade de ocorrência programada."
+            ],
+            correct: 1,
+            exp: "Justificativa: A forma composta 'houvesse autorizado' está no Pretérito Mais-Que-Perfeito do Subjuntivo, indicando uma hipótese de uma ação que não ocorreu no passado (a gerência não autorizou)."
+        },
+        {
+            text: "<b>Texto Base XI:</b> Caso a gerência houvesse autorizado o orçamento extra, os engenheiros teriam reparado o motor de bombordo a tempo de evitar o atraso na entrega do óleo cru.",
+            q: "36. Mantendo a correta correlação verbal do Texto Base XI, caso a oração condicional fosse alterada para o presente do subjuntivo ('Caso a gerência autorize o orçamento extra'), a oração principal precisaria ser ajustada para:",
+            options: [
+                "A) os engenheiros repararam o motor.",
+                "B) os engenheiros repararão o motor.",
+                "C) os engenheiros reparavam o motor."
+            ],
+            correct: 1,
+            exp: "Justificativa: A correlação padrão na norma culta para o Presente do Subjuntivo ('autorize') exige o Futuro do Presente do Indicativo na oração principal ('repararão') para manter a lógica temporal."
+        },
+        {
+            text: "<b>Texto Base XII:</b> O novo plano de contingência prevê o uso de barreiras de contenção flutuantes sempre que houver indícios de vazamento de nafta nas proximidades do porto.",
+            q: "37. No Texto Base XII, o termo sublinhado 'sempre que' funciona morfologicamente como uma locução conjuntiva de valor:",
+            options: [
+                "A) Temporal, pois estabelece o momento em que a ação de usar as barreiras deve ocorrer.",
+                "B) Concessivo, indicando um contraste entre o plano de contingência e as falhas operacionais.",
+                "C) Proporcional, determinando que o uso das barreiras varia de acordo com a quantidade de óleo."
+            ],
+            correct: 0,
+            exp: "Justificativa: 'Sempre que' introduz uma oração subordinada adverbial temporal, indicando uma relação de tempo ou frequência em que os eventos devem acontecer."
+        },
+        {
+            text: "<b>Texto Base XII:</b> O novo plano de contingência prevê o uso de barreiras de contenção flutuantes sempre que houver indícios de vazamento de nafta nas proximidades do porto.",
+            q: "38. No Texto Base XII, o vocábulo destacado 'houver' está flexionado no:",
+            options: [
+                "A) Infinitivo pessoal, funcionando como sujeito da oração técnica.",
+                "B) Futuro do Subjuntivo, indicando um evento futuro hipotético dependente do tempo.",
+                "C) Pretérito Imperfeito do Subjuntivo, marcando uma ação contínua no passado."
+            ],
+            correct: 1,
+            exp: "Justificativa: A forma 'houver' está inserida em uma estrutura temporal-condicional iniciada por 'sempre que', configurando o Futuro do Subjuntivo do verbo haver."
+        },
+
+        {
+            text: "<b>Texto Base XIII:</b> Os técnicos da Transpetro agiram com extrema cautela durante a purga dos dutos de GLP, evitando que a pressão interna ultrapassasse o limite crítico de segurança estabelecido pelas normas internacionais.",
+            q: "39. No Texto Base XIII, a palavra destacada 'extrema' atua morfologicamente como:",
+            options: [
+                "A) Advérbio de modo, pois indica a maneira intensa como os técnicos trabalharam na purga.",
+                "B) Substantivo abstrato, visto que designa uma qualidade inerente ao processo industrial.",
+                "C) Adjetivo, pois qualifica e modifica diretamente o substantivo feminino 'cautela'."
+            ],
+            correct: 2,
+            exp: "Justificativa: 'Extrema' está ligada diretamente ao substantivo 'cautela', caracterizando-o de forma intensificada. Trata-se, portanto, de um adjetivo na estrutura sintática."
+        },
+        {
+            text: "<b>Texto Base XIII:</b> Os técnicos da Transpetro agiram com extrema cautela durante a purga dos dutos de GLP, evitando que a pressão interna ultrapassasse o limite crítico de segurança estabelecido pelas normas internacionais.",
+            q: "40. No Texto Base XIII, a forma verbal destacada 'ultrapassasse' está flexionada no Pretérito Imperfeito do Subjuntivo por exigência gramatical do seguinte termo ou expressão antecedente:",
+            options: [
+                "A) Pela locução temporal 'durante a purga', que exige o modo da incerteza.",
+                "B) Pela forma verbal 'evitando', que projeta uma ação subordinada hipotética ou pretendida.",
+                "C) Pelo substantivo 'cautela', que rege obrigatoriamente verbos no modo subjuntivo."
+            ],
+            correct: 1,
+            exp: "Justificativa: A forma nominal 'evitando' atua aqui como um verbo de controle que projeta um desejo ou finalidade negativa (impedir algo). Na norma culta, a oração subordinada seguinte deve adotar o modo Subjuntivo ('ultrapassasse') para marcar essa subordinação semântica."
+        }
+    ];
+
+    let currentQuestionIdx = 0;
+    let totalScore = 0;
+
+    function loadQuestion() {
+        document.getElementById("quiz-screen").style.display = "block";
+        document.getElementById("results-screen").style.display = "none";
+        
+        const qData = questionsData[currentQuestionIdx];
+        
+        document.getElementById("progress-text").innerText = `Questão ${currentQuestionIdx + 21} de 40`;
+        document.getElementById("text-container").innerHTML = qData.text;
+        document.getElementById("question-text").innerText = qData.q;
+        
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+        optionsContainer.classList.remove("disabled");
+        
+        qData.options.forEach((optText, index) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = optText;
+            btn.onclick = () => checkAnswer(index);
+            optionsContainer.appendChild(btn);
+        });
+        
+        const expBox = document.getElementById("explanation-container");
+        expBox.classList.remove("show");
+        expBox.innerHTML = "";
+        
+        document.getElementById("next-btn").style.display = "none";
+    }
+
+    function checkAnswer(selectedIndex) {
+        const qData = questionsData[currentQuestionIdx];
+        const optionsContainer = document.getElementById("options-container");
+        const btns = optionsContainer.getElementsByClassName("option-btn");
+        
+        optionsContainer.classList.add("disabled");
+        
+        const isCorrect = (selectedIndex === qData.correct);
+        if(isCorrect) {
+            totalScore++;
+            btns[selectedIndex].classList.add("selected-correct");
+        } else {
+            btns[selectedIndex].classList.add("selected-incorrect");
+            btns[qData.correct].classList.add("selected-correct");
+        }
+        
+        const expBox = document.getElementById("explanation-container");
+        expBox.classList.add("show");
+        expBox.innerHTML = `<strong>${isCorrect ? "✅ Resposta Correta!" : "❌ Resposta Incorreta."}</strong><br>${qData.exp}`;
+        
+        document.getElementById("next-btn").style.display = "inline-block";
+    }
+
+    function nextQuestion() {
+        currentQuestionIdx++;
+        if(currentQuestionIdx < questionsData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("results-screen").style.display = "block";
+        
+        const finalGrade = ((totalScore / questionsData.length) * 10).toFixed(1);
+        
+        document.getElementById("score-display").innerText = `${totalScore} / ${questionsData.length}`;
+        document.getElementById("grade-display").innerText = `Sua Nota: ${finalGrade} / 10,0`;
+        
+        let comment = "";
+        if(finalGrade >= 8.5) comment = "🔥 Excelente aproveitamento! Seus conhecimentos sobre Verbos e Classes de Palavras estão no nível exigido pela Cesgranrio.";
+        else if(finalGrade >= 6.0) comment = "👍 Bom desempenho. Dê uma atenção extra à correlação verbal e tempos do subjuntivo para cravar as questões na prova.";
+        else comment = "⚠️ Desempenho de atenção. Recomendamos revisar o emprego dos tempos verbais (especialmente imperfeito do subjuntivo e mais-que-perfeito do indicativo).";
+        
+        document.getElementById("feedback-message").innerText = comment;
+    }
+
+    function restartQuiz() {
+        currentQuestionIdx = 0;
+        totalScore = 0;
+        loadQuestion();
+    }
+
+    function exitQuiz() {
+        document.getElementById("results-screen").innerHTML = `
+            <h2 style="color: #4a5568; margin-top:40px;">Treino Encerrado.</h2>
+            <p>Seu progresso no Grupo 2 foi finalizado com sucesso. Quando estiver pronto para o Grupo 3, basta me chamar aqui!</p>
+        `;
+    }
+
+    window.onload = loadQuestion;
+</script>
+
+</body>
+</html>
